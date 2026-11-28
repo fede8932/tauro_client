@@ -50,6 +50,9 @@ import PosV2 from './views/pos/PosV2';
 import PosEcommerce from './views/pos/PosEcommerce';
 import SearchPresupuesto from './views/searchPresupuesto/SearchPresupuesto';
 import MeliManage from './views/meliManage/MeliManage';
+import MechanicQuotesView from './views/mechanicQuotes/MechanicQuotesView';
+import VehicleHistoryView from './views/vehicleHistory/VehicleHistoryView';
+import { isAllowedPanelRole } from './utils/roles';
 
 function App() {
   const signalHub = `${import.meta.env.VITE_API_URL}/${
@@ -114,7 +117,7 @@ function App() {
     <div>
       {render ? (
         <div className="panelViewContainer">
-          {dataUser == null ? (
+          {dataUser == null || !isAllowedPanelRole(dataUser?.rolId) ? (
             <LoginView />
           ) : (
             <>
@@ -484,6 +487,30 @@ function App() {
                       element={
                         <ProtectedView listAccesss={[1, 2]}>
                           <MeliManage />
+                        </ProtectedView>
+                      }
+                    />
+                    <Route
+                      path="presupuestos/mecanicos"
+                      element={
+                        <ProtectedView listAccesss={[1, 2, 5, 6]}>
+                          <MechanicQuotesView />
+                        </ProtectedView>
+                      }
+                    />
+                    <Route
+                      path="vehiculos/historial"
+                      element={
+                        <ProtectedView listAccesss={[1, 2, 5, 6]}>
+                          <VehicleHistoryView />
+                        </ProtectedView>
+                      }
+                    />
+                    <Route
+                      path="vehiculos/historial/:plate"
+                      element={
+                        <ProtectedView listAccesss={[1, 2, 5, 6]}>
+                          <VehicleHistoryView />
                         </ProtectedView>
                       }
                     />

@@ -236,6 +236,37 @@ function AddClientComponent(props) {
                       validate={{ required: false }} /> */}
                 </div>
               </div>
+              <div
+                style={{
+                  marginTop: '12px',
+                  padding: '10px 12px',
+                  borderRadius: '8px',
+                  border: '1px solid #e2d9f3',
+                  backgroundColor: '#f8f5ff',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '10px',
+                }}
+              >
+                <input
+                  id="isMechanicCheckbox"
+                  type="checkbox"
+                  style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+                  {...methods.register('isMechanic')}
+                />
+                <label
+                  htmlFor="isMechanicCheckbox"
+                  style={{
+                    margin: 0,
+                    fontSize: '13px',
+                    fontWeight: 600,
+                    color: '#4c1d95',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Registrar como Mecánico (habilita presupuestos, seguimiento de pedidos y stock de taller solo en e-commerce)
+                </label>
+              </div>
             </div>
           </div>
         </form>

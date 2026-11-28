@@ -18,6 +18,7 @@ function NavbarComponent(props) {
     5: 'Encargado',
     6: 'Contador',
     7: 'Operario',
+    8: 'Mecánico',
   };
   const dispatch = useDispatch();
   const user = useSelector((state) => state.user).data;

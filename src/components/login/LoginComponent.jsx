@@ -78,7 +78,10 @@ function LoginComponent(props) {
             </div>
             {user.error && !user.loading && (
               <span className={styles.spanError}>
-                Credenciales inválidas. Verificá tu email y contraseña.
+                {user.error.includes('status code 401') ||
+                user.error.includes('status code 400')
+                  ? 'Credenciales inválidas. Verificá tu email y contraseña.'
+                  : user.error}
               </span>
             )}
             <Button

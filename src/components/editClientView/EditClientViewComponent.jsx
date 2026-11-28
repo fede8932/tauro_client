@@ -11,7 +11,9 @@ import { useNavigate } from 'react-router';
 import ProtectedComponent from '../../protected/protectedComponent/ProtectedComponent';
 import PutCustomTextArea from '../../commonds/putTextArea/PutCustomTextArea';
 import { useDispatch } from 'react-redux';
-import { changeInput } from '../../redux/client';
+import { message } from 'antd';
+import { changeInput, getClientIdRequest } from '../../redux/client';
+import { updateClientRole } from '../../request/clientRequest';
 
 function EditClientViewComponent(props) {
   const { client, update, methods, loading, sellers } = props;
@@ -19,14 +21,40 @@ function EditClientViewComponent(props) {
   const dispatch = useDispatch();
   // console.log(client);
   const [readOnly, setReadOnly] = useState(true);
+  const [togglingRole, setTogglingRole] = useState(false);
   const handleInputChange = (e) => {
     const { name, value } = e.target;
+    if (!name) return;
     dispatch(changeInput({ name, value }));
   };
 
   const handleChequedChange = (e, d) => {
     const { checked, name } = d;
     dispatch(changeInput({ name, value: checked }));
+  };
+
+  const clientRoleId = Number(client?.user?.roleId);
+  const isMechanic = clientRoleId === 8;
+  const canToggleMechanicRole = clientRoleId === 4 || clientRoleId === 8;
+
+  const handleRoleToggle = async (e, data) => {
+    if (!client?.id) return;
+    setTogglingRole(true);
+    try {
+      await updateClientRole(client.id, !!data.checked);
+      message.success(
+        data.checked
+          ? 'Cliente actualizado a rol Mecánico'
+          : 'Cliente actualizado a rol Cliente estándar'
+      );
+      dispatch(getClientIdRequest(client.id));
+    } catch (err) {
+      message.error(
+        err?.response?.data?.message || 'No se pudo actualizar el rol del cliente'
+      );
+    } finally {
+      setTogglingRole(false);
+    }
   };
   return (
     <div className={styles.editContainer}>
@@ -42,6 +70,21 @@ function EditClientViewComponent(props) {
           <span
             className={styles.dataUser}
           >{`${client?.user?.name} ${client?.user?.lastName}`}</span>
+          {isMechanic && (
+            <span
+              style={{
+                marginLeft: '8px',
+                padding: '2px 8px',
+                borderRadius: '999px',
+                backgroundColor: '#ede9fe',
+                color: '#5b21b6',
+                fontSize: '11px',
+                fontWeight: 700,
+              }}
+            >
+              MECÁNICO
+            </span>
+          )}
         </span>
         <span>
           Vendedor Asigando:
@@ -300,6 +343,8 @@ function EditClientViewComponent(props) {
                   style={{
                     marginBottom: '8px',
                     display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: '16px',
                     justifyContent: 'flex-start',
                   }}
                 >
@@ -310,6 +355,17 @@ function EditClientViewComponent(props) {
                     name="allowPasswordChange"
                     onChange={handleChequedChange}
                   />
+                  {canToggleMechanicRole && (
+                    <ProtectedComponent listAccesss={[1, 2, 5]}>
+                      <Checkbox
+                        toggle
+                        label="Rol Mecánico (acceso a presupuestos y stock en e-commerce)"
+                        disabled={readOnly || togglingRole}
+                        checked={isMechanic}
+                        onChange={handleRoleToggle}
+                      />
+                    </ProtectedComponent>
+                  )}
                 </div>
                 <span className={styles.inputLabel}>Comentarios</span>
                 <PutCustomTextArea

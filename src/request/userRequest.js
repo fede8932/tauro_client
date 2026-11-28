@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { isAllowedPanelRole } from '../utils/roles';
 const apiUrl = import.meta.env.VITE_API_URL;
 
 export const sendLoginRequest = async (data) => {
@@ -6,8 +7,24 @@ export const sendLoginRequest = async (data) => {
     const loginUser = await axios.post(`${apiUrl}/api/users/login`, data, {
       withCredentials: true, // incluir cookies en la solicitud
     });
+    if (!isAllowedPanelRole(loginUser.data?.rolId)) {
+      await axios
+        .get(`${apiUrl}/api/users/login/logout`, { withCredentials: true })
+        .catch(() => {});
+      localStorage.removeItem('user');
+      throw new Error(
+        'Tu cuenta no tiene acceso al panel administrativo. Ingresá desde el e-commerce.'
+      );
+    }
     return loginUser.data;
   } catch (error) {
+    const respData = error.response?.data;
+    if (typeof respData === 'string' && respData.trim()) {
+      throw new Error(respData);
+    }
+    if (respData && typeof respData === 'object' && respData.message) {
+      throw new Error(respData.message);
+    }
     throw error;
   }
 };
@@ -50,7 +67,13 @@ export const persistUserRequest = async () => {
   try {
     const url = `${apiUrl}/api/users/login/me`;
     const { data } = await axios.get(url, { withCredentials: true });
-    // console.log(data);
+    if (!isAllowedPanelRole(data?.rolId)) {
+      await axios
+        .get(`${apiUrl}/api/users/login/logout`, { withCredentials: true })
+        .catch(() => {});
+      localStorage.removeItem('user');
+      return null;
+    }
     return data;
   } catch (error) {
     if (error.response && error.response.status === 401) {

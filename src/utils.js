@@ -387,6 +387,9 @@ export function traslateRol(rol) {
     case 'OPERATOR':
       Trol = 'OPERARIO';
       break;
+    case 'MECHANIC':
+      Trol = 'MECÁNICO';
+      break;
     default:
       Trol = 'NO DEFINIDO';
       break;

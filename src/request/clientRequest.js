@@ -7,11 +7,28 @@ export const clientRegister = async (datos) => {
     dataClient.altura = Number(dataClient.altura);
     dataClient.codigoPostal = Number(dataClient.codigoPostal);
     dataClient.sellerId = Number(dataClient.sellerId);
+    dataClient.isMechanic = Boolean(dataClient.isMechanic);
     // console.log(dataClient);
     const client = await axios.post(`${apiUrl}/api/client/add`, dataClient, {
       withCredentials: true,
     });
     return client.data;
+  } catch (error) {
+    if (error.response?.status == 401) {
+      window.location.href = '/';
+    }
+    throw error;
+  }
+};
+
+export const updateClientRole = async (clientId, isMechanic) => {
+  try {
+    const { data } = await axios.patch(
+      `${apiUrl}/api/client/${clientId}/role`,
+      { isMechanic: Boolean(isMechanic) },
+      { withCredentials: true }
+    );
+    return data;
   } catch (error) {
     if (error.response?.status == 401) {
       window.location.href = '/';

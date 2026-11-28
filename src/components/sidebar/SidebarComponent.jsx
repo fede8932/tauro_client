@@ -270,6 +270,28 @@ function SideBarComponent(props) {
             ],
           }}
         />
+        <ProtectedComponent listAccesss={[1, 2, 5, 6]}>
+          <CustomAcordion
+            props={{
+              textButton: 'Taller / Mecánicos',
+              icon01: 'fa-solid fa-wrench',
+              items: [
+                {
+                  textButton: 'Presupuestos de mecánicos',
+                  fn: () => {
+                    fnNavigate('/presupuestos/mecanicos');
+                  },
+                },
+                {
+                  textButton: 'Historial de vehículos',
+                  fn: () => {
+                    fnNavigate('/vehiculos/historial');
+                  },
+                },
+              ],
+            }}
+          />
+        </ProtectedComponent>
         <CustomAcordion
           props={{
             textButton: 'Mercado Libre',

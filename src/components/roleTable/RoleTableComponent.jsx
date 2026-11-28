@@ -236,6 +236,15 @@ function RoleTableComponent(props) {
                   }}
                 >
                   {obj.razonSocial ? obj.razonSocial.toUpperCase() : null}
+                  {Number(obj?.user?.roleId) === 8 ? (
+                    <Label
+                      color="violet"
+                      size="mini"
+                      style={{ marginLeft: '8px' }}
+                    >
+                      MECÁNICO
+                    </Label>
+                  ) : null}
                 </Table.Cell>
                 <Table.Cell
                   style={{
