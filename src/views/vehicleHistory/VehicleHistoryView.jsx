@@ -43,6 +43,7 @@ const STATUS_META = {
   Draft: { label: 'Borrador', color: 'default' },
   Sent: { label: 'Enviado', color: 'blue' },
   Approved: { label: 'Aprobado', color: 'green' },
+  Confirmed: { label: 'Confirmado', color: 'cyan' },
   Rejected: { label: 'Rechazado', color: 'red' },
   Ordered: { label: 'Pedido realizado', color: 'purple' },
   Expired: { label: 'Vencido', color: 'orange' },
@@ -225,8 +226,8 @@ function VehicleHistoryView() {
           </h2>
           <p className={styles.subTitle}>
             {routePlate
-              ? 'Vista consolidada multi-taller por patente con diagnósticos, presupuestos y anotaciones técnicas.'
-              : 'Buscá por patente, marca, modelo o taller para consultar el historial técnico completo.'}
+              ? 'Vista consolidada multi-taller por patente con diagnósticos, presupuestos confirmados y anotaciones técnicas.'
+              : 'Buscá por patente, marca, modelo o taller para consultar el historial técnico completo (solo presupuestos confirmados por el taller).'}
           </p>
         </div>
 
@@ -541,6 +542,7 @@ function VehicleHistoryView() {
                               <Tag color={(STATUS_META[entry.data.status] || { color: 'default' }).color}>
                                 {(STATUS_META[entry.data.status] || { label: entry.data.status }).label}
                               </Tag>
+                              {entry.data.isConfirmed && <Tag color="cyan">Confirmado</Tag>}
                               {entry.data.purchaseOrderNumber && (
                                 <Tag color="purple">{entry.data.purchaseOrderNumber}</Tag>
                               )}

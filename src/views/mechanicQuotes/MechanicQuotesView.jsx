@@ -42,6 +42,7 @@ const STATUS_META = {
   Draft: { label: 'Borrador', color: 'default' },
   Sent: { label: 'Enviado', color: 'blue' },
   Approved: { label: 'Aprobado', color: 'green' },
+  Confirmed: { label: 'Confirmado', color: 'cyan' },
   Rejected: { label: 'Rechazado', color: 'red' },
   Ordered: { label: 'Pedido realizado', color: 'purple' },
   Expired: { label: 'Vencido', color: 'orange' },
@@ -64,6 +65,7 @@ function MechanicQuotesView() {
     totalQuotes: 0,
     totalAmount: 0,
     partsAmount: 0,
+    confirmedCount: 0,
     orderedCount: 0,
     conversionRate: 0,
   });
@@ -213,6 +215,11 @@ function MechanicQuotesView() {
           <div className={styles.kpiLabel}>Repuestos / Stock</div>
           <div className={styles.kpiValue}>{formatCurrency(kpis.partsAmount)}</div>
           <div className={styles.kpiSub}>Subtotal repuestos</div>
+        </div>
+        <div className={styles.kpiCard}>
+          <div className={styles.kpiLabel}>Confirmados por el Taller</div>
+          <div className={styles.kpiValue}>{kpis.confirmedCount}</div>
+          <div className={styles.kpiSub}>Ingresan al historial del vehículo</div>
         </div>
         <div className={styles.kpiCard}>
           <div className={styles.kpiLabel}>Convertidos a Pedido</div>
@@ -397,6 +404,13 @@ function MechanicQuotesView() {
                         </td>
                         <td>
                           <Tag color={st.color}>{st.label}</Tag>
+                          {q.isConfirmed && (
+                            <div style={{ marginTop: 4 }}>
+                              <Tag color="cyan">
+                                Confirmado {formatCurrency(q.confirmedAmount || 0)}
+                              </Tag>
+                            </div>
+                          )}
                         </td>
                         <td style={{ textAlign: 'right', fontSize: 12 }}>
                           <div>Rep: {formatCurrency(q.partsSubtotal)}</div>
@@ -543,6 +557,18 @@ function MechanicQuotesView() {
                     <strong>Pedido Tauro:</strong>{' '}
                     <Tag color="purple">{detail.purchaseOrderNumber}</Tag>
                     {detail.purchaseOrderStatus ? ` (${detail.purchaseOrderStatus})` : ''}
+                  </span>
+                )}
+                {detail.isConfirmed && (
+                  <span>
+                    <strong>Confirmado:</strong>{' '}
+                    <Tag color="cyan">
+                      {formatCurrency(detail.confirmedAmount || 0)}
+                    </Tag>
+                    {detail.confirmedAmountBasis === 'Total'
+                      ? ' (total del presupuesto)'
+                      : ' (solo mano de obra)'}
+                    {detail.confirmedAt ? ` · ${formatDate(detail.confirmedAt, true)}` : ''}
                   </span>
                 )}
               </div>
