@@ -78,6 +78,7 @@ const productSlice = createSlice({
           if (payload.description !== undefined) updated.description = payload.description;
           if (payload.stock !== undefined) updated.stock = payload.stock;
           if (payload.rentabilidad !== undefined) updated.rentabilidad = payload.rentabilidad;
+          if (payload.fechaActualizacion !== undefined) updated.fechaActualizacion = payload.fechaActualizacion;
           if (Array.isArray(payload.images)) updated.images = payload.images;
           return updated;
         }

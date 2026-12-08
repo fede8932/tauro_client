@@ -4,7 +4,11 @@ import 'ag-grid-community/styles/ag-theme-quartz.css';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { searchProductsExtraRequest } from '../../../redux/product';
-import { discountApplicationV2, numberToString } from '../../../utils';
+import {
+  dateConverterWHour,
+  discountApplicationV2,
+  numberToString,
+} from '../../../utils';
 import { Pagination, Select } from 'semantic-ui-react';
 import styles from './productsTables.module.css';
 import ActionModalContainer from '../../../containers/ActionModalContainer';
@@ -350,6 +354,17 @@ function ProductsTable(props) {
         params.data.stock ? params.data.stock.stock : '',
       filter: false,
       width: 70,
+    },
+    {
+      headerName: 'Últ. modificación',
+      field: 'fechaActualizacion',
+      valueGetter: (params) =>
+        params.data.fechaActualizacion
+          ? dateConverterWHour(params.data.fechaActualizacion)
+          : '',
+      sortable: false,
+      filter: false,
+      width: 150,
     },
     {
       headerName: 'Acciones',

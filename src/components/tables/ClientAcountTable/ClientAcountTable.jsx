@@ -56,8 +56,31 @@ const CustomComp = ({ data }) => {
   // return <></>
   const selectMov = list?.find((m) => m.id == data.id);
   const dispatch = useDispatch();
-  const onClick = () => {
+  const onClick = (e) => {
+    // Guardar la posición de scroll de los contenedores desplazables para
+    // restaurarla después de actualizar el estado y evitar que el scroll
+    // salte al tope al marcar/desmarcar un movimiento.
+    const scrollables = [];
+    let node = e?.target;
+    while (node && node !== document.body) {
+      if (node.scrollTop > 0) scrollables.push([node, node.scrollTop]);
+      node = node.parentElement;
+    }
+    const winX = window.scrollX;
+    const winY = window.scrollY;
+
     dispatch(marcMovementsByCurrentAcountId(data.id));
+
+    const restoreScroll = () => {
+      scrollables.forEach(([el, top]) => {
+        el.scrollTop = top;
+      });
+      window.scrollTo(winX, winY);
+    };
+    requestAnimationFrame(() => {
+      restoreScroll();
+      requestAnimationFrame(restoreScroll);
+    });
   };
   return (
     <div className={styles.buttonContainer}>
