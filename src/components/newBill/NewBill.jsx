@@ -28,7 +28,7 @@ import { presupHtml } from '../../templates/presupBlase';
 import { remitHtml } from '../../templates/RemBlase';
 import Swal from 'sweetalert2';
 import logoAfip from '../../assets/afip/logo-vector-afip.jpg';
-import logoBlase from '../../assets/logo/logoBlase.png';
+import logoBlase from '../../assets/logo/logo_tauro.png';
 import CustomModal from '../../commonds/customModal/CustomModal';
 import InvoiceForm from '../newBillDiscount/NewBillDiscount';
 import { Label, LabelGroup, Popup } from 'semantic-ui-react';

@@ -48,7 +48,8 @@ export const blaseNContr = (controlOrder, pag, pages, items) => {
           justify-content: space-between;
         }
         .logo {
-          width: 225px;
+          height: 45px;
+          width: auto;
         }
         .infoEminContainer {
           display: flex;
@@ -238,7 +239,7 @@ export const blaseNContr = (controlOrder, pag, pages, items) => {
       <div class="encabezado">
         <div class="leftCont">
           <div class="dataEmisor">
-            <img class="logo" src="../assets//logo/logoBlase.png" alt="logo" />
+            <img class="logo" src="../assets//logo/logo_tauro.png" alt="logo" />
             <div class="infoEminContainer">
               <span class="infoEmisTex">Don Bosco 2175, Morón. CP: 1708</span>
               <span class="infoEmisTex">4460-5972</span>

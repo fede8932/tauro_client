@@ -1,5 +1,5 @@
 import QRCode from 'qrcode';
-import logoBlase from '../assets/logo/logoBlase.png';
+import logoBlase from '../assets/logo/logo_tauro.png';
 import logoAfip from '../assets/afip/logo-vector-afip.jpg';
 import {
   convertImageToBase64,

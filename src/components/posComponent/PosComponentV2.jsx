@@ -33,7 +33,7 @@ import CustomModal from '../../commonds/customModal/CustomModal';
 import FinishSellComponent from '../finishSellComponent/FinishSellComponent';
 import { Offcanvas } from 'react-bootstrap';
 import { rePrintPresRequest } from '../../request/orderRequest';
-import logoBlase from '../../assets/logo/logoBlase.png';
+import logoBlase from '../../assets/logo/logo_tauro.png';
 import { presupHtml } from '../../templates/presupBlase';
 import { remitHtml } from '../../templates/RemBlase';
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import logoBlase from '../../assets/logo/logoBlase.png';
+import logoBlase from '../../assets/logo/logo_tauro.png';
 import {
   ajustOrderString,
   buyOrderString,
@@ -30,7 +30,7 @@ const PickingOrderList = (props) => {
           }}
         >
           <div style={{ width: '33%' }}>
-            <img src={logoBlase} style={{ width: '180px', margin: '8px' }} />
+            <img src={logoBlase} style={{ height: '50px', width: 'auto', margin: '8px' }} />
           </div>
           <div
             style={{ width: '33%', display: 'flex', justifyContent: 'center' }}

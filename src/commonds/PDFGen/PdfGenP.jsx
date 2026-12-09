@@ -1,6 +1,6 @@
 import React from 'react';
 import { Document, Page, View } from '@react-pdf/renderer';
-import logoBlase from '../../assets/logo/logoBlase.png';
+import logoBlase from '../../assets/logo/logo_tauro.png';
 import {
   buyOrderString,
   fechaConverter,
@@ -51,7 +51,7 @@ const PdfGenP = (props) => {
                 <div style={{ width: '33%' }}>
                   <img
                     src={logoBlase}
-                    style={{ width: '180px', margin: '8px' }}
+                    style={{ height: '50px', width: 'auto', margin: '8px' }}
                   />
                 </div>
                 <div

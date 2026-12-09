@@ -68,7 +68,8 @@ export const payDetail = (client, payData, logo) => {
           justify-content: space-between;
         }
         .logo {
-          width: 225px;
+          height: 55px;
+          width: auto;
         }
         .infoEminContainer {
           display: flex;

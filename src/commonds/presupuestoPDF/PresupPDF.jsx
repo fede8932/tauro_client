@@ -1,6 +1,6 @@
 import React from 'react';
 import { Page, Text, View, Document, StyleSheet } from '@react-pdf/renderer';
-import logo from '../../assets/logo/logoSanJorge.png';
+import logo from '../../assets/logo/logo_tauro.png';
 import './presup.css';
 import { fechaConverter } from '../../utils';
 
@@ -39,7 +39,7 @@ const PresupPDF = (props) => {
           }}
         >
           <div style={{ width: '33%' }}>
-            <img src={logo} style={{ width: '300px' }} />
+            <img src={logo} style={{ height: '55px', width: 'auto' }} />
             <div style={{ width: '100%', height: '25px', marginLeft: '20px' }}>
               <p style={{ width: '85%', fontSize: '12px' }}>
                 Repuestos San jorge - Av. Don bosco 2401, Morón - TEL: 60823778

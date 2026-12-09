@@ -7,7 +7,7 @@ import {
   getMovementsByCurrentAcountId,
   getMovementsByCurrentAcountIdX,
 } from '../redux/searchCurrentAcount';
-import logoBlase from '../assets/logo/logoBlase.png';
+import logoBlase from '../assets/logo/logo_tauro.png';
 import {
   convertImageToBase64,
   cuitTransformToNumber,

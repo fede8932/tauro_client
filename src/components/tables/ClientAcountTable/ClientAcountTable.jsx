@@ -3,7 +3,7 @@ import 'ag-grid-community/styles/ag-grid.css';
 import 'ag-grid-community/styles/ag-theme-quartz.css';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import logoBlase from '../../../assets/logo/logoBlase.png';
+import logoBlase from '../../../assets/logo/logo_tauro.png';
 import {
   billDateTostringDate,
   checkActive,

@@ -3,7 +3,7 @@ import {
   formatearFecha,
   redondearADosDecimales,
 } from '../utils';
-import logoBlase from '../assets/logo/logoBlase.png';
+import logoBlase from '../assets/logo/logo_tauro.png';
 
 export const comitionResume = (resume, items, page, pages) => {
   // console.log(resume);
@@ -40,7 +40,8 @@ export const comitionResume = (resume, items, page, pages) => {
           justify-content: space-between;
         }
         .logo {
-          width: 225px;
+          height: 45px;
+          width: auto;
         }
         .infoEminContainer {
           display: flex;

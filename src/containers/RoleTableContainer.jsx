@@ -22,7 +22,7 @@ import { getBillByIdRequest } from '../request/billRequest';
 import { billHtml } from '../templates/bill';
 import { convertImageToBase64, redondearADosDecimales } from '../utils';
 import logoAfip from '../assets/afip/logo-vector-afip.jpg';
-import logoBlase from '../assets/logo/logoBlase.png';
+import logoBlase from '../assets/logo/logo_tauro.png';
 import { remitHtml } from '../templates/RemBlase';
 import { presupHtml } from '../templates/presupBlase';
 import { ncAHtml } from '../templates/ncA';

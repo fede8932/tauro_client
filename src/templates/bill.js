@@ -111,7 +111,8 @@ export const billHtml = async (
           justify-content: space-between;
         }
         .logo {
-          width: 180px;
+          height: 55px;
+          width: auto;
         }
         .descrip{
           font-size: 10px;

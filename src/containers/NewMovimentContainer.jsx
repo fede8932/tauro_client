@@ -22,7 +22,7 @@ import {
   resetMovNoApplyRequest,
 } from '../redux/movNoApply';
 import { payDetail } from '../templates/payDetail';
-import logoBlase from '../assets/logo/logoBlase.png';
+import logoBlase from '../assets/logo/logo_tauro.png';
 import { addCancelToCurrentAcount } from '../request/currentAcountRequest';
 
 function NewMovimientContainer(props) {

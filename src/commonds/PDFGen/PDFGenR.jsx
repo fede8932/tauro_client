@@ -33,7 +33,7 @@ const PdfGenR = (props) => {
                 <div className={styles.dataEmisor}>
                   <img
                     className={styles.logo}
-                    src="../assets/logo/logoBlase.png"
+                    src="../assets/logo/logo_tauro.png"
                     alt="logo"
                   />
                   <div className={styles.infoEminContainer}>

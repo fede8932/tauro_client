@@ -74,7 +74,8 @@ export const ncPresupHtml = (
           justify-content: space-between;
         }
         .logo {
-          width: 225px;
+          height: 55px;
+          width: auto;
         }
         .infoEminContainer {
           display: flex;

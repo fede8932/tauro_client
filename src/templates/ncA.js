@@ -4,7 +4,7 @@ import {
   redondearADosDecimales,
 } from '../utils';
 import logoAfip from '../assets/afip/logo-vector-afip.jpg';
-import logoBlase from '../assets/logo/logoBlase.png';
+import logoBlase from '../assets/logo/logo_tauro.png';
 
 export const ncAHtml = (
   billData,
@@ -72,7 +72,8 @@ export const ncAHtml = (
           justify-content: space-between;
         }
         .logo {
-          width: 225px;
+          height: 55px;
+          width: auto;
         }
         .infoEminContainer {
           display: flex;

@@ -1,4 +1,4 @@
-import logo from '../assets/logo/logoBlase.png';
+import logo from '../assets/logo/logo_tauro.png';
 import { fechaConverter } from '../utils';
 
 export const clientReport = (data, items, page, pages) => {
@@ -81,7 +81,8 @@ export const clientReport = (data, items, page, pages) => {
           justify-content: space-between;
         }
         .logo {
-          width: 225px;
+          height: 55px;
+          width: auto;
         }
         .infoEminContainer {
           display: flex;

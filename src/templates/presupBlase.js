@@ -79,7 +79,8 @@ export const presupHtml = (
           justify-content: space-between;
         }
         .logo {
-          width: 200px;
+          height: 55px;
+          width: auto;
         }
         .descrip {
           font-size: 10px;
