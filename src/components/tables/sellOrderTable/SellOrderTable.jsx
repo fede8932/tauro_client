@@ -272,6 +272,12 @@ function SellOrderTable(props) {
   const dispatch = useDispatch();
 
   const { loading, error, data } = useSelector((state) => state.searchOrders);
+  const filterSellOrder = useSelector((state) => state.filterSellOrder);
+  const filterSellOrderRef = useRef(filterSellOrder);
+
+  useEffect(() => {
+    filterSellOrderRef.current = filterSellOrder;
+  }, [filterSellOrder]);
 
   // console.log(data);
 
@@ -457,7 +463,9 @@ function SellOrderTable(props) {
           cancelOrder={cancelOrder}
           setOrder={setOrder}
           buyOrderSelect={buyOrderSelect}
-          refreshOrders={() => dispatch(searchSellOrderRequest(filterSellOrder))}
+          refreshOrders={() =>
+            dispatch(searchSellOrderRequest(filterSellOrderRef.current))
+          }
         />
       ),
       filter: false,
@@ -474,8 +482,7 @@ function SellOrderTable(props) {
     };
   }, []);
 
-  const filterSellOrder = useSelector((state) => state.filterSellOrder);
-  const dataMemo = useMemo(() => data, [filterSellOrder, data?.list?.length]);
+  const dataMemo = useMemo(() => data, [data]);
 
   const selectChange = (e, d) => {
     dispatch(setFilterSellOrder({ name: 'pageSize', value: d.value }));

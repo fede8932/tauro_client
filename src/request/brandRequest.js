@@ -268,3 +268,16 @@ export const getBrandById = async (id) => {
     throw error;
   }
 };
+export const deleteBrand = async (brandId) => {
+  try {
+    const { data } = await axios.delete(`${apiUrl}/api/brand/${brandId}`, {
+      withCredentials: true,
+    });
+    return data;
+  } catch (error) {
+    if (error.response?.status == 401) {
+      window.location.href = '/';
+    }
+    throw error;
+  }
+};

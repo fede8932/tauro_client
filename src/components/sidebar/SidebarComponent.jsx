@@ -192,7 +192,7 @@ function SideBarComponent(props) {
         />
         <CustomAcordion
           props={{
-            notific: { notific: newSell.data, index: 1 },
+            notific: { notific: newSell.data, index: 2 },
             textButton: 'Ventas',
             icon01: 'fa fa-smile',
             items: [

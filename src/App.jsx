@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './App.css';
 import LoginView from './views/loginView/LoginView';
 import NavbarContainer from './containers/NavbarContainer';
@@ -31,7 +31,10 @@ import ConfirmBuy from './views/confirmBuyOrder/ConfirmBuy';
 import SellReport from './views/sellReport/SellReport';
 import * as signalR from '@microsoft/signalr';
 import { searchSellOrderRequest } from './redux/searchOrders';
-import { trueNotificStatus } from './redux/webSocketNotification';
+import {
+  falseNotificStatus,
+  trueNotificStatus,
+} from './redux/webSocketNotification';
 import SellerAcount from './views/ClientAcount/SellerAcount';
 import Equivalences from './views/equivalences/Equivalences';
 import ProtectedView from './protected/protectedView/ProtectedView';
@@ -61,9 +64,25 @@ function App() {
   const isOpen = useSelector((state) => state.sidebar.isOpen);
   const [render, setRender] = useState(false);
   let dataUser = useSelector((state) => state.user.data);
-  let filterPickings = useSelector((state) => state.filterPickings);
+  const filterSellOrder = useSelector((state) => state.filterSellOrder);
   const dispatch = useDispatch();
   const { pathname } = useLocation();
+
+  // El listener de SignalR se registra una sola vez, por eso guardamos los
+  // valores actuales en refs para no trabajar con datos viejos.
+  const pathnameRef = useRef(pathname);
+  const filterSellOrderRef = useRef(filterSellOrder);
+
+  useEffect(() => {
+    pathnameRef.current = pathname;
+    if (pathname == '/search/sell') {
+      dispatch(falseNotificStatus());
+    }
+  }, [pathname]);
+
+  useEffect(() => {
+    filterSellOrderRef.current = filterSellOrder;
+  }, [filterSellOrder]);
 
   useEffect(() => {
     dispatch(persistUserMe())
@@ -86,6 +105,7 @@ function App() {
   useEffect(() => {
     const connection = new signalR.HubConnectionBuilder()
       .withUrl(signalHub) // La ruta del Hub de SignalR en tu servidor
+      .withAutomaticReconnect()
       .build();
 
     connection
@@ -94,13 +114,14 @@ function App() {
       .catch((error) => console.error(error));
 
     connection.on('NewSellOrder', (message) => {
-      // console.log(`${message}`);
       if (message == 'clientOrderOk') {
-        console.log(pathname);
-        if (pathname == '/search/sell') {
-          dispatch(searchSellOrderRequest(filterPickings));
+        if (pathnameRef.current == '/search/sell') {
+          // Ya estamos viendo el listado: lo refrescamos con los filtros activos
+          dispatch(searchSellOrderRequest(filterSellOrderRef.current));
+        } else {
+          // En otra vista: marcamos el punto verde en "Buscar pedidos"
+          dispatch(trueNotificStatus());
         }
-        dispatch(trueNotificStatus());
         const audio = new Audio(notifSound);
         audio.play().catch((error) => {
           console.error('Error al reproducir el sonido:', error);

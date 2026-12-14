@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import styles from './customAcordion.module.css';
 import { useDispatch, useSelector } from 'react-redux';
 import Swal from 'sweetalert2';
@@ -17,6 +17,14 @@ const CustomAcordion = ({ props }) => {
     let icon = isOpen ? 'fa-solid fa-caret-down' : 'fa-solid fa-caret-up';
     setIcon02(icon);
   };
+
+  // Si llega una notificación, abrimos el acordeón para que se vea el punto.
+  useEffect(() => {
+    if (notific?.notific) {
+      setIsOpen(true);
+      setIcon02('fa-solid fa-caret-up');
+    }
+  }, [notific?.notific]);
 
   const pendingSave = useSelector((state) => state.pendingSave);
   const dispatch = useDispatch();

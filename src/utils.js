@@ -573,9 +573,22 @@ export function numberToString(numero) {
   // Combinar las partes formateadas
   return `${entero},${decimal}`; // Nota: Hemos cambiado la coma por un punto
 }
+function expandSearchWord(word) {
+  const variants = new Set([word]);
+  if (/\bvw\b/i.test(word)) {
+    variants.add(word.replace(/\bvw\b/gi, 'volkswagen'));
+  }
+  if (/\bvolkswagen\b/i.test(word)) {
+    variants.add(word.replace(/\bvolkswagen\b/gi, 'vw'));
+  }
+  return Array.from(variants);
+}
+
 export function searchInList(arrayString, string1, string2) {
-  return arrayString.every(
-    (word) => string1.includes(word) || string2.includes(word)
+  return arrayString.every((word) =>
+    expandSearchWord(word).some(
+      (variant) => string1.includes(variant) || string2.includes(variant)
+    )
   );
 }
 export function convertirStringANumero(input) {

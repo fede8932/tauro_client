@@ -16,7 +16,11 @@ import EditBrandContainer from '../../../containers/EditBrandContainer';
 import ProtectedComponent from '../../../protected/protectedComponent/ProtectedComponent';
 import IconButonUsersTable from '../../../commonds/iconButtonUsersTable/IconButonUsersTable';
 import { useNavigate } from 'react-router';
-import { resetBrandRentabilidad, getBrandsBySupplier } from '../../../request/brandRequest';
+import {
+  resetBrandRentabilidad,
+  getBrandsBySupplier,
+  deleteBrand,
+} from '../../../request/brandRequest';
 import Swal from 'sweetalert2';
 import BulkAssignSupplierModal from '../../searchProduct/BulkAssignSupplierModal';
 import BulkUpdateRentabilidadModal from '../../searchProduct/BulkUpdateRentabilidadModal';
@@ -32,7 +36,56 @@ const CustomComp = (props) => {
   const [showBulkModal, setShowBulkModal] = useState(false);
   const dispatch = useDispatch();
   const filterBrands = useSelector((state) => state.filterBrand);
+  const brandsList = useSelector((state) => state.brandResults.data.list);
   const navigate = useNavigate();
+
+  const canDelete = brand.canDelete !== false;
+
+  const handleDeleteBrand = () => {
+    Swal.fire({
+      title: '¿Eliminar marca?',
+      text: `¿Seguro que desea eliminar la marca "${brand.name}" (${brand.code})? Esta acción no se puede deshacer.`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Sí, eliminar',
+      cancelButtonText: 'Cancelar',
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          await deleteBrand(brand.id);
+          Swal.fire({
+            title: '¡Eliminada!',
+            text: 'La marca se eliminó correctamente.',
+            icon: 'success',
+            timer: 2000,
+            showConfirmButton: false,
+          });
+          if (brandsList?.length === 1 && filterBrands.page > 1) {
+            dispatch(setFilterBrand({ name: 'page', value: filterBrands.page - 1 }));
+          } else {
+            dispatch(searchBrandsExtraRequest(filterBrands));
+          }
+        } catch (error) {
+          const msg =
+            error.response?.data?.message ||
+            (typeof error.response?.data === 'string'
+              ? error.response.data
+              : null) ||
+            'No se pudo eliminar la marca.';
+          Swal.fire({
+            title: 'No se pudo eliminar',
+            text: msg,
+            icon: 'error',
+          });
+          if (error.response?.status === 409) {
+            dispatch(searchBrandsExtraRequest(filterBrands));
+          }
+        }
+      }
+    });
+  };
 
   const handleResetRentabilidad = () => {
     Swal.fire({
@@ -115,6 +168,22 @@ const CustomComp = (props) => {
           fn={() => setShowBulkModal(true)}
           icon="fa-solid fa-truck"
           iconInitialStyle="iconStyleGreen"
+        />
+      </ProtectedComponent>
+
+      <ProtectedComponent listAccesss={[1, 2]}>
+        <IconButonUsersTable
+          disabled={!canDelete}
+          popupText={
+            canDelete
+              ? 'Eliminar marca'
+              : `No se puede eliminar: ${
+                  brand.deleteBlockReason || 'tiene registros asociados'
+                }`
+          }
+          fn={handleDeleteBrand}
+          icon="fa-solid fa-trash"
+          iconInitialStyle={canDelete ? 'iconStyleRed' : 'iconStyleGrey'}
         />
       </ProtectedComponent>
 
@@ -275,7 +344,7 @@ function BrandsTable(props) {
       filter: false,
       sortable: false,
       suppressHeaderMenuButton: true,
-      width: 220,
+      width: 250,
       cellStyle: { ...centeredCell, padding: 0 },
     },
   ]);

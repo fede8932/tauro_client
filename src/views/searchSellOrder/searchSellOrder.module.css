@@ -106,9 +106,22 @@
   justify-content: space-between;
 }
 .buttonContainer {
-  margin-bottom: 25px;
+  margin-bottom: 30px;
   margin-top: -35px;
   width: 100%;
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 20;
+}
+.statusFilter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.statusFilterLabel {
+  font-weight: 500;
+  color: #575757;
+  font-size: 14px;
 }

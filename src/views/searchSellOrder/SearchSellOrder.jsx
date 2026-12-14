@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import styles from './searchSellOrder.module.css';
 import SearchOrderContainer from '../../containers/SearchOrderContainer';
-import { Button, Checkbox } from 'semantic-ui-react';
+import { Button, Select } from 'semantic-ui-react';
 import { useDispatch, useSelector } from 'react-redux';
 import { sellOrderButtonConfirm, sellOrderButtonUnif } from '../../utils';
 import Swal from 'sweetalert2';
@@ -119,17 +119,24 @@ const NewButton = (props) => {
   );
 };
 
+const STATUS_OPTIONS = [
+  { key: 'all', value: 'all', text: 'Todos' },
+  { key: 'Open', value: 'Open', text: 'Abierta' },
+  { key: 'Paid', value: 'Paid', text: 'Pagada' },
+  { key: 'Confirm', value: 'Confirm', text: 'Confirmada' },
+  { key: 'Sent', value: 'Sent', text: 'Facturado' },
+  { key: 'Cancel', value: 'Cancel', text: 'Cancelada' },
+];
+
 function SearchSellOrder() {
   const filterSellOrder = useSelector((state) => state.filterSellOrder);
 
   // console.log(filterSellOrder);
   const dispatch = useDispatch();
 
-  const pendingFilterToggle = () => {
+  const handleStatusChange = (e, { value }) => {
     dispatch(setFilterSellOrder({ name: 'page', value: 1 }));
-    dispatch(
-      setFilterSellOrder({ name: 'pending', value: !filterSellOrder.pending })
-    );
+    dispatch(setFilterSellOrder({ name: 'status', value }));
   };
 
   return (
@@ -137,12 +144,13 @@ function SearchSellOrder() {
       <h6 className={styles.formTitle}>Buscador de ordenes de venta</h6>
       <div style={{ marginTop: '50px' }}>
         <div className={styles.buttonContainer}>
-          <div>
-            <Checkbox
-              checked={filterSellOrder.pending}
-              toggle
-              label="Pendiente"
-              onClick={pendingFilterToggle}
+          <div className={styles.statusFilter}>
+            <span className={styles.statusFilterLabel}>Estado:</span>
+            <Select
+              value={filterSellOrder.status || 'all'}
+              options={STATUS_OPTIONS}
+              onChange={handleStatusChange}
+              placeholder="Estado"
             />
           </div>
           <div>
