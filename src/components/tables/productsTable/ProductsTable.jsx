@@ -3,12 +3,17 @@ import 'ag-grid-community/styles/ag-grid.css';
 import 'ag-grid-community/styles/ag-theme-quartz.css';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { searchProductsExtraRequest } from '../../../redux/product';
+import {
+  resetProductsPriceDateRequest,
+  searchProductsExtraRequest,
+} from '../../../redux/product';
 import {
   dateConverterWHour,
   discountApplicationV2,
   numberToString,
 } from '../../../utils';
+import { getPriceFreshness } from '../../../utils/priceFreshness';
+import Swal from 'sweetalert2';
 import { Pagination, Select } from 'semantic-ui-react';
 import styles from './productsTables.module.css';
 import ActionModalContainer from '../../../containers/ActionModalContainer';
@@ -27,8 +32,41 @@ import AddProductToSellContainer from '../../../containers/AddProductToSellConta
 
 const CustomComp = ({ data, props }) => {
   const { deleteProduct, selectClientId } = props;
+  const dispatch = useDispatch();
   const navigate = useNavigate();
   const filterProducts = useSelector((state) => state.filterProduct);
+
+  const handleResetPriceDate = async () => {
+    const confirm = await Swal.fire({
+      title: '¿Confirmar precio?',
+      html: `Se marcará el precio de <b>${data.article || 'este producto'}</b> como revisado hoy.`,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, confirmar',
+      cancelButtonText: 'Cancelar',
+      confirmButtonColor: '#2e7d32',
+      cancelButtonColor: '#6c757d',
+    });
+    if (!confirm.isConfirmed) return;
+
+    try {
+      await dispatch(resetProductsPriceDateRequest([data.id])).unwrap();
+      Swal.fire({
+        icon: 'success',
+        title: 'Fecha de precio actualizada',
+        timer: 1400,
+        showConfirmButton: false,
+      });
+    } catch (error) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: error?.response?.data || 'No se pudo reiniciar la fecha de precio',
+        timer: 2500,
+        showConfirmButton: false,
+      });
+    }
+  };
   
   return (
     <div className={styles.buttonContainer}>
@@ -120,6 +158,14 @@ const CustomComp = ({ data, props }) => {
           }
         />
       </ProtectedComponent> */}
+      <ProtectedComponent listAccesss={[1, 2, 5, 6]}>
+        <IconButonUsersTable
+          popupText="Confirmar precio (reiniciar fecha)"
+          fn={handleResetPriceDate}
+          icon="fa-solid fa-calendar-check"
+          iconInitialStyle="iconStyleGreen"
+        />
+      </ProtectedComponent>
       <ProtectedComponent listAccesss={[1, 2]}>
         <IconButonUsersTable
           popupText="Eliminar"
@@ -244,8 +290,13 @@ const HeaderInput = (props) => {
 };
 
 function ProductsTable(props) {
-  const { deleteProduct, selectClientId, customerDiscounts, addProduct } =
-    props;
+  const {
+    deleteProduct,
+    selectClientId,
+    customerDiscounts,
+    addProduct,
+    onSelectionChange,
+  } = props;
 
   // console.log('id', selectClientId);
   const filterProducts = useSelector((state) => state.filterProduct);
@@ -263,6 +314,16 @@ function ProductsTable(props) {
   }, [dispatch]);
 
   const [columnDefs, setColumnDefs] = useState([
+    {
+      headerName: '',
+      field: '__select__',
+      headerCheckboxSelection: true,
+      checkboxSelection: true,
+      sortable: false,
+      filter: false,
+      width: 48,
+      resizable: false,
+    },
     {
       headerName: 'Cod. Tauro',
       field: 'codeEquivalence',
@@ -343,6 +404,10 @@ function ProductsTable(props) {
           </span>
         </ProtectedComponent>
       ),
+      cellStyle: (params) =>
+        getPriceFreshness(params.data?.fechaActualizacionPrecio).cellStyle,
+      tooltipValueGetter: (params) =>
+        getPriceFreshness(params.data?.fechaActualizacionPrecio).tooltip,
       filter: false,
       width: 120,
       sortable: false,
@@ -367,6 +432,17 @@ function ProductsTable(props) {
       width: 150,
     },
     {
+      headerName: 'Últ. precio',
+      field: 'fechaActualizacionPrecio',
+      valueGetter: (params) =>
+        params.data.fechaActualizacionPrecio
+          ? dateConverterWHour(params.data.fechaActualizacionPrecio)
+          : '',
+      sortable: false,
+      filter: false,
+      width: 150,
+    },
+    {
       headerName: 'Acciones',
       cellRenderer: (params) => (
         <CustomComp
@@ -382,7 +458,7 @@ function ProductsTable(props) {
       field: 'actions',
       sortable: false,
       filter: false,
-      width: 230,
+      width: 260,
     },
     {
       headerName: 'Precio',
@@ -411,6 +487,10 @@ function ProductsTable(props) {
           )}
         </ProtectedComponent>
       ),
+      cellStyle: (params) =>
+        getPriceFreshness(params.data?.fechaActualizacionPrecio).cellStyle,
+      tooltipValueGetter: (params) =>
+        getPriceFreshness(params.data?.fechaActualizacionPrecio).tooltip,
       filter: false,
       width: 125,
     },
@@ -442,6 +522,10 @@ function ProductsTable(props) {
           )}
         </ProtectedComponent>
       ),
+      cellStyle: (params) =>
+        getPriceFreshness(params.data?.fechaActualizacionPrecio).cellStyle,
+      tooltipValueGetter: (params) =>
+        getPriceFreshness(params.data?.fechaActualizacionPrecio).tooltip,
       filter: false,
       width: 155,
     },
@@ -467,6 +551,10 @@ function ProductsTable(props) {
   useEffect(() => {
     if (gridRef.current?.api) {
       gridRef.current.api.refreshCells({ force: true });
+      gridRef.current.api.deselectAll();
+    }
+    if (onSelectionChange) {
+      onSelectionChange([]);
     }
   }, [products.data.list]);
 
@@ -559,6 +647,14 @@ function ProductsTable(props) {
         getRowId={(params) => String(params.data.id)}
         columnDefs={columnDefs}
         defaultColDef={defaultColDef}
+        rowSelection="multiple"
+        suppressRowClickSelection={true}
+        enableBrowserTooltips={true}
+        onSelectionChanged={(event) => {
+          if (onSelectionChange) {
+            onSelectionChange(event.api.getSelectedRows().map((row) => row.id));
+          }
+        }}
       />
       <div className={styles.paginationContainer}>
         <span>{`Se encontraron ${products.data.totalPages} páginas con ${products.data.totalRows} resultados.`}</span>

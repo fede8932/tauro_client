@@ -39,6 +39,11 @@ export const updateProductRequest = createAsyncThunk(
   productRequest.updateProduct
 );
 
+export const resetProductsPriceDateRequest = createAsyncThunk(
+  'RESET_PRODUCTS_PRICE_DATE',
+  productRequest.resetProductsPriceDate
+);
+
 const productSlice = createSlice({
   name: 'product',
   initialState: initState,
@@ -47,6 +52,20 @@ const productSlice = createSlice({
       state.error = '';
       state.loading = false;
       state.data = initState.data;
+    },
+    patchProductInList: (state, action) => {
+      const payload = action.payload || {};
+      if (!payload.id) return;
+      state.data.list = state.data.list.map((prod) => {
+        if (prod.id != payload.id) return prod;
+        const updated = { ...prod };
+        if (payload.activeSupplierId !== undefined) updated.activeSupplierId = payload.activeSupplierId;
+        if (payload.supplier !== undefined) updated.supplier = payload.supplier;
+        if (payload.price !== undefined) updated.price = payload.price;
+        if (payload.fechaActualizacion !== undefined) updated.fechaActualizacion = payload.fechaActualizacion;
+        if (payload.fechaActualizacionPrecio !== undefined) updated.fechaActualizacionPrecio = payload.fechaActualizacionPrecio;
+        return updated;
+      });
     },
   },
   extraReducers: {
@@ -79,6 +98,7 @@ const productSlice = createSlice({
           if (payload.stock !== undefined) updated.stock = payload.stock;
           if (payload.rentabilidad !== undefined) updated.rentabilidad = payload.rentabilidad;
           if (payload.fechaActualizacion !== undefined) updated.fechaActualizacion = payload.fechaActualizacion;
+          if (payload.fechaActualizacionPrecio !== undefined) updated.fechaActualizacionPrecio = payload.fechaActualizacionPrecio;
           if (Array.isArray(payload.images)) updated.images = payload.images;
           return updated;
         }
@@ -143,9 +163,20 @@ const productSlice = createSlice({
       state.loading = false;
       state.data.list = newList;
     },
+    [resetProductsPriceDateRequest.fulfilled]: (state, action) => {
+      const payload = action.payload || {};
+      const ids = Array.isArray(payload.productIds) ? payload.productIds : [];
+      if (!payload.fechaActualizacionPrecio || ids.length === 0) return;
+      const idSet = new Set(ids);
+      state.data.list = state.data.list.map((prod) =>
+        idSet.has(prod.id)
+          ? { ...prod, fechaActualizacionPrecio: payload.fechaActualizacionPrecio }
+          : prod
+      );
+    },
   },
 });
 
-export const { resetProductSearch } = productSlice.actions;
+export const { resetProductSearch, patchProductInList } = productSlice.actions;
 
 export default productSlice.reducer;

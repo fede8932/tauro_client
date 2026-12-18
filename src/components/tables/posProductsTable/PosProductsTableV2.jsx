@@ -5,6 +5,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux';
 import { searchProductsAndEquivalencesRequest } from '../../../redux/productEquivalence';
 import { discountApplicationV2, numberToString } from '../../../utils';
+import { getPriceFreshness } from '../../../utils/priceFreshness';
 import { uploadProductImage, exportEquivalences } from '../../../request/productRequest';
 import { uploadEquivalenceImage, editDescriptionEquivalence } from '../../../request/equivalencesRequest';
 import Swal from 'sweetalert2';
@@ -495,6 +496,14 @@ const AgGridWrapper = React.memo(function AgGridWrapper({
             </ProtectedComponent>
         );
       },
+      cellStyle: (params) => {
+        if (params.data.type === 'EQUIVALENCE') return null;
+        return getPriceFreshness(params.data.fechaActualizacionPrecio).cellStyle;
+      },
+      tooltipValueGetter: (params) => {
+        if (params.data.type === 'EQUIVALENCE') return null;
+        return getPriceFreshness(params.data.fechaActualizacionPrecio).tooltip;
+      },
       filter: false,
       width: 125,
     },
@@ -651,6 +660,7 @@ const AgGridWrapper = React.memo(function AgGridWrapper({
         onCellValueChanged={onCellValueChanged}
         onCellEditingStarted={onCellEditingStarted}
         onCellEditingStopped={onCellEditingStopped}
+        enableBrowserTooltips={true}
         stopEditingWhenCellsLoseFocus={false}
         getRowId={(params) => params.data.type === 'EQUIVALENCE' ? `equiv-${params.data.id}` : `prod-${params.data.id}-${params.data.parentId || ''}`}
         getRowStyle={(params) => {

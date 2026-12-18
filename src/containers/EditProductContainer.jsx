@@ -7,6 +7,8 @@ import {
 } from '../redux/selectProduct';
 import { useEffect, useRef, useState } from 'react';
 import {
+  patchProductInList,
+  resetProductsPriceDateRequest,
   searchProductsExtraRequest,
   updateProductRequest,
 } from '../redux/product';
@@ -86,7 +88,10 @@ function EditProductContainer(props) {
       });
 
       // Recargar solo el producto para obtener los precios actualizados
-      dispatch(getProductIdRequest(id));
+      const updated = await dispatch(getProductIdRequest(id)).unwrap();
+      if (updated) {
+        dispatch(patchProductInList(updated));
+      }
       // NO recargamos la lista completa para evitar que se cierre el modal
     } catch (error) {
       pendingFormRestoreRef.current = null;
@@ -114,7 +119,10 @@ function EditProductContainer(props) {
       });
 
       // Recargar solo el producto para obtener los precios actualizados
-      dispatch(getProductIdRequest(id));
+      const updated = await dispatch(getProductIdRequest(id)).unwrap();
+      if (updated) {
+        dispatch(patchProductInList(updated));
+      }
       // NO recargamos la lista completa para evitar que se cierre el modal
     } catch (error) {
       pendingFormRestoreRef.current = null;
@@ -147,6 +155,31 @@ function EditProductContainer(props) {
         icon: 'error',
         title: 'Error',
         text: 'No se pudo cambiar la marca',
+        timer: 2500,
+        showConfirmButton: false,
+      });
+    }
+  };
+
+
+  const handleResetPriceDate = async () => {
+    try {
+      pendingFormRestoreRef.current = getValues();
+      await dispatch(resetProductsPriceDateRequest([id])).unwrap();
+      Swal.fire({
+        icon: 'success',
+        title: 'Precio confirmado',
+        text: 'Se actualizó la fecha de revisión de precio',
+        timer: 1800,
+        showConfirmButton: false,
+      });
+      dispatch(getProductIdRequest(id));
+    } catch (error) {
+      pendingFormRestoreRef.current = null;
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: error?.response?.data || 'No se pudo actualizar la fecha de precio',
         timer: 2500,
         showConfirmButton: false,
       });
@@ -201,6 +234,7 @@ function EditProductContainer(props) {
       onChangeActiveSupplier={handleChangeActiveSupplier}
       onUpdateSupplierPrice={handleUpdateSupplierPrice}
       onUpdateProductBrand={handleUpdateProductBrand}
+      onResetPriceDate={handleResetPriceDate}
     />
   );
 }

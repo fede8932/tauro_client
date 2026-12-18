@@ -501,3 +501,19 @@ export const uploadProductImage = async (productId, file) => {
     throw error;
   }
 };
+
+export const resetProductsPriceDate = async (productIds) => {
+  try {
+    const { data } = await axios.post(
+      `${apiUrl}/api/productos/reset-price-date`,
+      { productIds },
+      { withCredentials: true }
+    );
+    return data;
+  } catch (error) {
+    if (error.response?.status == 401) {
+      window.location.href = '/';
+    }
+    throw error;
+  }
+};

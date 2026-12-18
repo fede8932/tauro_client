@@ -7,9 +7,12 @@ import FileInput from '../../commonds/inputFile/InputFile';
 import ProtectedComponent from '../../protected/protectedComponent/ProtectedComponent';
 import { getBrandsByData } from '../../request/brandRequest';
 import Swal from 'sweetalert2';
+import { dateConverterWHour } from '../../utils';
+import { getPriceFreshness } from '../../utils/priceFreshness';
 
 function EditProduct(props) {
-  const { methods, product, update, files, onChangeActiveSupplier, onUpdateSupplierPrice, onUpdateProductBrand } = props;
+  const { methods, product, update, files, onChangeActiveSupplier, onUpdateSupplierPrice, onUpdateProductBrand, onResetPriceDate } = props;
+  const priceFreshness = getPriceFreshness(product?.data?.fechaActualizacionPrecio);
   const [changingSupplier, setChangingSupplier] = useState(false);
   const [editingPriceId, setEditingPriceId] = useState(null);
   const [priceInput, setPriceInput] = useState('');
@@ -267,6 +270,62 @@ function EditProduct(props) {
               </ul>
             )}
           </div>
+        </div>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '8px',
+            padding: '10px 12px',
+            marginBottom: '12px',
+            borderRadius: '6px',
+            backgroundColor: '#f8f9fa',
+            border: '1px solid #e0e0e0',
+            fontSize: '12px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
+            <span>
+              <strong>Últ. modificación:</strong>{' '}
+              {product?.data?.fechaActualizacion
+                ? dateConverterWHour(product.data.fechaActualizacion)
+                : '—'}
+            </span>
+            <span>
+              <strong>Últ. precio:</strong>{' '}
+              {product?.data?.fechaActualizacionPrecio
+                ? dateConverterWHour(product.data.fechaActualizacionPrecio)
+                : 'Sin fecha'}
+            </span>
+            <span
+              style={{
+                backgroundColor: priceFreshness.backgroundColor,
+                color: priceFreshness.color,
+                border: `1px solid ${priceFreshness.borderColor}`,
+                borderRadius: '4px',
+                padding: '2px 8px',
+                fontWeight: 600,
+              }}
+              title={priceFreshness.tooltip}
+            >
+              {priceFreshness.label}
+            </span>
+          </div>
+          {onResetPriceDate && (
+            <ProtectedComponent listAccesss={[1, 2, 5, 6]}>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline-success"
+                onClick={onResetPriceDate}
+              >
+                <i className="fa-solid fa-calendar-check" style={{ marginRight: 6 }}></i>
+                Marcar precio como revisado hoy
+              </Button>
+            </ProtectedComponent>
+          )}
         </div>
         {brandSuppliers.length > 0 ? (
           <div className={styles.supplierPricingSection}>

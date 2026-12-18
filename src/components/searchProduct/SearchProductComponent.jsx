@@ -6,6 +6,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { getFileProducts } from '../../request/productRequest';
 import ProductsTable from '../tables/productsTable/ProductsTable';
 import { resetFilterProduct } from '../../redux/filtersProducts';
+import { resetProductsPriceDateRequest } from '../../redux/product';
 import { AutoComplete } from 'antd';
 import {
   getClientIdRequestNew,
@@ -16,10 +17,14 @@ import {
 import Swal from 'sweetalert2';
 import { addOrderItemSearchProd } from '../../request/orderRequest';
 import BulkAssignSupplierModal from './BulkAssignSupplierModal';
+import ProtectedComponent from '../../protected/protectedComponent/ProtectedComponent';
+import { PRICE_FRESHNESS_LEGEND } from '../../utils/priceFreshness';
 
 function SearchProductComponent(props) {
   const { deleteProduct, onBulkAssignSuccess } = props;
   const [showBulkModal, setShowBulkModal] = useState(false);
+  const [selectedProductIds, setSelectedProductIds] = useState([]);
+  const [resettingPriceDate, setResettingPriceDate] = useState(false);
   const [textClient, setTextClient] = useState('');
   const [listClient, setListClient] = useState([]);
   const [selectClientId, setSelectClientId] = useState(null);
@@ -118,6 +123,47 @@ function SearchProductComponent(props) {
       });
   };
 
+  const handleBulkResetPriceDate = async () => {
+    if (selectedProductIds.length === 0 || resettingPriceDate) return;
+
+    const confirm = await Swal.fire({
+      title: '¿Confirmar precios seleccionados?',
+      html: `Se marcarán <b>${selectedProductIds.length}</b> producto(s) como revisados hoy.`,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, confirmar',
+      cancelButtonText: 'Cancelar',
+      confirmButtonColor: '#2e7d32',
+      cancelButtonColor: '#6c757d',
+    });
+    if (!confirm.isConfirmed) return;
+
+    setResettingPriceDate(true);
+    try {
+      const result = await dispatch(
+        resetProductsPriceDateRequest(selectedProductIds)
+      ).unwrap();
+      setSelectedProductIds([]);
+      Swal.fire({
+        icon: 'success',
+        title: 'Fechas actualizadas',
+        text: `Se confirmó la vigencia de ${result?.updatedCount ?? selectedProductIds.length} producto(s).`,
+        timer: 1800,
+        showConfirmButton: false,
+      });
+    } catch (error) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: error?.response?.data || 'No se pudieron actualizar las fechas de precio',
+        timer: 2500,
+        showConfirmButton: false,
+      });
+    } finally {
+      setResettingPriceDate(false);
+    }
+  };
+
   useEffect(() => {
     dispatch(getClientRequest(true));
     return () => {
@@ -201,6 +247,55 @@ function SearchProductComponent(props) {
           <i className="fa-solid fa-truck" style={{ marginRight: 6 }}></i>
           Asig. Proveedor
         </Button>
+        <ProtectedComponent listAccesss={[1, 2, 5, 6]}>
+          <Button
+            type="button"
+            disabled={selectedProductIds.length === 0 || resettingPriceDate}
+            style={{
+              backgroundColor: '#2e7d32',
+              border: '1px solid #2e7d32',
+              height: '47px',
+              marginLeft: '10px',
+            }}
+            onClick={handleBulkResetPriceDate}
+          >
+            {resettingPriceDate ? (
+              <Spinner size="sm" />
+            ) : (
+              <>
+                <i className="fa-solid fa-calendar-check" style={{ marginRight: 6 }}></i>
+                {`Confirmar precio (${selectedProductIds.length})`}
+              </>
+            )}
+          </Button>
+        </ProtectedComponent>
+      </div>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          flexWrap: 'wrap',
+          marginTop: '10px',
+          fontSize: '12px',
+        }}
+      >
+        <span style={{ fontWeight: 600, color: '#555' }}>Vigencia del precio:</span>
+        {PRICE_FRESHNESS_LEGEND.map((item) => (
+          <span
+            key={item.level}
+            style={{
+              backgroundColor: item.backgroundColor,
+              color: item.color,
+              border: `1px solid ${item.borderColor}`,
+              borderRadius: '4px',
+              padding: '2px 8px',
+              fontWeight: 600,
+            }}
+          >
+            {item.label}
+          </span>
+        ))}
       </div>
       <div className={styles.table}>
         <ProductsTable
@@ -208,6 +303,7 @@ function SearchProductComponent(props) {
           selectClientId={selectClientId}
           customerDiscounts={customerDiscounts}
           addProduct={addProduct}
+          onSelectionChange={setSelectedProductIds}
         />
       </div>
       <BulkAssignSupplierModal
